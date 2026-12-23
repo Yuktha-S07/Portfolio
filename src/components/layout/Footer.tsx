@@ -1,26 +1,21 @@
-"use client"
+﻿"use client"
 
-import { Mail, Github, Linkedin, Check, ArrowUp } from "lucide-react"
+import { Github, Linkedin, Check, ArrowUp, Mail } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/Button"
 
 const EMAIL = "yuktha4416@gmail.com"
 
-const contactLinks = [
-  {
-    label: "Email",
-    href: EMAIL,
-    icon: <Mail size={18} />,
-  },
+const socialLinks = [
   {
     label: "GitHub",
     href: "https://github.com/Yuktha-S07",
-    icon: <Github size={18} />,
+    icon: <Github size={20} />,
   },
   {
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/yuktha-s07/",
-    icon: <Linkedin size={18} />,
+    icon: <Linkedin size={20} />,
   },
 ]
 
@@ -31,10 +26,19 @@ export function Footer() {
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(EMAIL)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
     } catch {
+      // Fallback for environments where clipboard API is unavailable
+      const textarea = document.createElement("textarea")
+      textarea.value = EMAIL
+      textarea.style.position = "fixed"
+      textarea.style.opacity = "0"
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand("copy")
+      document.body.removeChild(textarea)
     }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   const scrollToTop = () => {
@@ -42,7 +46,10 @@ export function Footer() {
   }
 
   return (
-    <footer className="relative border-t border-neutral-200/60 bg-white dark:border-neutral-800/60 dark:bg-neutral-950">
+    <footer
+      id="contact"
+      className="relative scroll-mt-24 border-t border-neutral-200/60 bg-white dark:border-neutral-800/60 dark:bg-neutral-950"
+    >
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         <div className="absolute left-1/2 top-0 h-px w-1/3 bg-gradient-to-r from-transparent via-emerald-400/30 to-transparent" />
       </div>
@@ -61,32 +68,33 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mb-12 flex flex-wrap items-center justify-center gap-4">
-          {contactLinks.map((link) =>
-            link.label === "Email" ? (
-              <button
-                key={link.label}
-                onClick={handleCopyEmail}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:from-emerald-700 hover:to-teal-600 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900"
-              >
-                <span className="shrink-0">{copied ? <Check size={18} /> : link.icon}</span>
-                {copied ? "Copied!" : link.label}
-              </button>
-            ) : (
-              <Button
-                key={link.label}
-                as="a"
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="outline"
-                size="md"
-                icon={link.icon}
-              >
-                {link.label}
-              </Button>
-            )
-          )}
+        <div className="mx-auto mb-10 flex flex-wrap items-center justify-center gap-4">
+          <Button
+            onClick={handleCopyEmail}
+            size="sm"
+            icon={copied ? <Check size={16} /> : <Mail size={16} />}
+            aria-label={copied ? "Email copied" : "Copy email address"}
+            title={copied ? "Copied!" : "Email"}
+          >
+            {copied ? "Copied!" : "Email"}
+          </Button>
+
+          {socialLinks.map((link) => (
+            <Button
+              as="a"
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="outline"
+              size="sm"
+              icon={link.icon}
+              aria-label={`Open ${link.label}`}
+              title={link.label}
+            >
+              {link.label}
+            </Button>
+          ))}
         </div>
 
         <div className="flex flex-col items-center gap-6 border-t border-neutral-200/60 pt-8 dark:border-neutral-800/60">
@@ -100,7 +108,6 @@ export function Footer() {
           <p className="text-sm text-neutral-500">
             &copy; {year} All rights reserved.
           </p>
-
         </div>
       </div>
     </footer>
